@@ -61,6 +61,7 @@ make build-initramfs         # Пересобрать initramfs
 make build-boot              # Пересобрать out/s10-debian-boot.img
 make deploy-display          # Перекомпилировать и перезапустить дашборд на экране S10
 make deploy-init             # Выложить PID 1 init, Wi-Fi скрипт, конфиги supervisor и s10-vault на S10 (init — с .bak, применяется при следующей загрузке)
+make update                  # git push, затем телефон сам забирает код с GitHub и устанавливает (USB, Wi-Fi или Tailscale)
 make vault-create            # Создать шифрованный том /srv/assistant (LUKS2, спросит пароль-фразу)
 make vault-open              # Открыть шифрованный том после перезагрузки (также vault-close, vault-status)
 make flash-boot-ssh          # Прошить BOOT удалённо по SSH (без Download Mode!)
@@ -89,6 +90,8 @@ s10/
 │   ├── build_initramfs.sh       # Сборка initramfs + PID 1 скрипт s10-debian-init
 │   ├── build_debian_rootfs.sh   # Сборка базового Debian 12 Bookworm ARM64 rootfs
 │   ├── s10-wifi-up.sh           # Wi-Fi + DHCP + mDNS + синхронизация часов (ставится на S10 через make deploy-init)
+│   ├── s10-install.sh           # Установка скриптов и конфигов на S10 (с проверкой синтаксиса init и .bak)
+│   ├── s10-update.sh            # На S10: git pull из GitHub + s10-install.sh (/usr/local/sbin/s10-update)
 │   ├── s10-vault.sh             # Шифрованный том данных: create / open / close / status (на S10: /usr/local/sbin/s10-vault)
 │   ├── fix-usb-gateway.sh       # Отключение передачи шлюза/DNS по USB (чтобы не пропадал интернет на Mac)
 │   ├── mkbootimg.py             # Точный упаковщик Android bootimg v1 (+ --recovery_dtbo)
@@ -138,7 +141,8 @@ s10/
 8. **Фаервол только через `iptables-legacy`**: в ядре нет `CONFIG_NF_TABLES`, штатный nft-бэкенд Debian 12 падает (`Could not fetch rule set generation id`). Переключено через `update-alternatives`. Модуль `owner` (правила по UID) работает.
 9. **RTC не используется**: при загрузке часы стартуют с 2018 года. Время восстанавливает `fake-hwclock load` в init (сохранение раз в час и перед перезагрузкой), затем `s10-wifi-up.sh` уточняет его по HTTP-заголовку `Date`.
 10. **Сервисы пакетов не стартуют сами**: `/usr/sbin/policy-rc.d` (exit 101) запрещает `apt` запускать демоны. Долгоживущие сервисы держит `supervisord` (стартует из init, конфиги в `device/etc/supervisor/conf.d/`), сейчас это `tailscaled` (TUN + `TS_DEBUG_FIREWALL_MODE=iptables`). Локальные пароли `root`/`debian` заблокированы (`passwd -l`), вход только по ключу.
-11. **Модем и звук под Debian не запущены**: все подсистемы (`modem`, `adsp`, …) в состоянии `OFFLINING`, звуковых карт нет. Звонки/SMS через встроенный модем требуют отдельного исследования.
+11. **Репозиторий публичный**: секреты (ключи, токены, пароли приложений, `keys/rescue_password`) в git не попадают — они живут только в `keys/` на Mac и в шифрованном томе `/srv/assistant` на телефоне. Обновление телефона запускается только вручную (`make update` / `s10-update`): код из репозитория исполняется на телефоне от root.
+12. **Модем и звук под Debian не запущены**: все подсистемы (`modem`, `adsp`, …) в состоянии `OFFLINING`, звуковых карт нет. Звонки/SMS через встроенный модем требуют отдельного исследования.
 
 ---
 
