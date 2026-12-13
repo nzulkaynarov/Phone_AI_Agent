@@ -1,0 +1,54 @@
+# Пакеты, снятые со стокового Android (SM-G9730, G9730ZHU8HZE1) 13.12.2026.
+# Снять:    adb shell pm uninstall --user 0 <пакет>
+# Вернуть:  adb shell cmd package install-existing <пакет>
+# После сброса к заводским настройкам всё возвращается само.
+
+# Facebook
+com.facebook.katana
+com.facebook.appmanager
+com.facebook.services
+com.facebook.system
+# Microsoft: OneDrive, «Связь с Windows»
+com.microsoft.skydrive
+com.microsoft.appmanager
+# Hiya: определитель номеров
+com.hiya.star
+com.samsung.android.smartcallprovider
+# Bixby и Samsung Free
+com.samsung.android.bixby.agent
+com.samsung.android.bixby.service
+com.samsung.android.bixby.wakeup
+com.samsung.systemui.bixby2
+com.samsung.android.app.spage
+com.samsung.android.visionintelligence
+# AR
+com.samsung.android.aremoji
+com.samsung.android.arzone
+com.samsung.android.ardrawing
+com.samsung.android.app.camera.sticker.facearavatar.preload
+com.samsung.android.livestickers
+# Игры
+com.samsung.android.game.gamehome
+com.samsung.android.game.gametools
+# Samsung Pass (не работает после срабатывания Knox)
+com.samsung.android.samsungpass
+com.samsung.android.samsungpassautofill
+# Биометрия для WeChat Pay / Alipay
+com.tencent.soter.soterserver
+org.ifaa.aidl.manager
+# Аксессуары, которых нет: Gear VR, LED-чехлы, S Pen, ANT+, Galaxy Wearable, Galaxy Friends
+com.samsung.android.hmt.vrsvc
+com.samsung.android.app.ledbackcover
+com.sec.android.cover.ledcover
+com.samsung.android.aircommandmanager
+com.dsi.ant.plugins.antplus
+com.dsi.ant.sample.acquirechannels
+com.dsi.ant.server
+com.dsi.ant.service.socket
+com.samsung.android.app.watchmanagerstub
+com.samsung.android.mateagent
+# Прочее: детский режим, «Советы», руководство, служба персонализации
+com.samsung.android.kidsinstaller
+com.samsung.android.app.tips
+com.sec.android.widgetapp.webmanual
+com.samsung.android.rubin.app
