@@ -2,7 +2,7 @@
 
 Полностью нативный (Bare-Metal, без Android) **Debian GNU/Linux 12 (Bookworm) `aarch64`** на смартфоне **Samsung Galaxy S10 (Snapdragon 855)** с рабочим AMOLED DRM-экраном, 5 Гбит/с USB 3.0 сетью, OpenSSH и Wi-Fi 6.
 
-> **Статус на 13.12.2026:** принято решение вернуть телефон на родной Android (S10 — обычный телефон и SMS-шлюз, ИИ-ассистент переезжает на домашний сервер). Разделы `system`, `product`, `boot`, `recovery` уже восстановлены из стоковой прошивки и проверены `scripts/avbcheck.py`; осталось прошить стоковый `vbmeta` через Download Mode и сбросить данные. Всё ниже описывает вариант с Bare-Metal Debian и остаётся инструкцией, как к нему вернуться.
+> **Статус на 13.12.2026:** принято решение вернуть телефон на родной Android (S10 — обычный телефон и SMS-шлюз, ИИ-ассистент переезжает на домашний сервер). Сделано: `system`, `product`, `boot`, `recovery` восстановлены из стоковой прошивки по SSH и проверены `scripts/avbcheck.py`, стоковый `vbmeta` прошит через Download Mode (Heimdall), данные сброшены стоковым recovery — Debian на телефоне больше нет. Всё ниже описывает вариант с Bare-Metal Debian и остаётся инструкцией, как к нему вернуться.
 
 ---
 
@@ -148,6 +148,7 @@ s10/
 12. **Модем и звук под Debian не запущены**: все подсистемы (`modem`, `adsp`, …) в состоянии `OFFLINING`, звуковых карт нет. Звонки/SMS через встроенный модем требуют отдельного исследования.
 13. **Возврат на сток без Odin (проверено 13.12.2026)**: пока работает Debian, стоковые `system`/`product`/`boot`/`recovery` пишутся прямо по SSH через `dd`. Образы `*.img.ext4.lz4` из прошивки нужно распаковать (`lz4 -d`) и развернуть из sparse-формата (`simg2img`). **В первых 256 байтах ext4-образов Samsung лежит подпись для прошивальщика — её нужно обнулить**, иначе dm-verity падает на блоке 0 (штатный Odin её срезает сам). Проверка до перезагрузки: `python3 avbcheck.py vbmeta.img system=/dev/sda25 vendor=/dev/sda26 product=/dev/sda27 boot=/dev/sda21 recovery=/dev/sda22 dtbo=/dev/sda20`.
 14. **`vbmeta` (`/dev/sdd22`) из Linux не пишется**: LUN `sdd` защищён от записи аппаратно (`blockdev --setrw` не помогает). Только через Download Mode: `heimdall flash --VBMETA ...`.
+15. **Перезагрузка из Debian в Download Mode и автосброс (проверено 13.12.2026)**: системный вызов `reboot(RESTART2, "download")` переводит телефон в Download Mode без кнопок. Если перед этим записать в `misc` (`/dev/sda10`) блок `boot-recovery` / `recovery\n--wipe_data\n`, то после прошивки стоковое recovery само стирает данные и загружает Android.
 
 ---
 
