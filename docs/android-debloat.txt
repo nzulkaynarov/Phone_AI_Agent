@@ -52,3 +52,13 @@ com.samsung.android.kidsinstaller
 com.samsung.android.app.tips
 com.sec.android.widgetapp.webmanual
 com.samsung.android.rubin.app
+
+# Отключены (не сняты), потому что заменены приложениями Google.
+# Отключить: adb shell pm disable-user --user 0 <пакет>
+# Включить:  adb shell pm enable <пакет>
+# Календарь, Часы, Сообщения Samsung
+#   com.samsung.android.calendar
+#   com.sec.android.app.clockpackage
+#   com.samsung.android.messaging
+# По умолчанию: рабочий стол app.lawnchair.play, клавиатура Gboard (клавиатура Samsung оставлена запасной),
+# звонки com.google.android.dialer, SMS com.google.android.apps.messaging.
