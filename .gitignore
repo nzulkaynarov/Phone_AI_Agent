@@ -1,0 +1,19 @@
+# Private keys & device backups
+keys/
+backups/
+
+# Large binary images & firmware archives
+images/
+out/
+
+# Compiled host tools
+tools/
+
+# macOS clutter
+.DS_Store
+
+# Secrets never belong in this (public) repository: they live only in the encrypted volume on the phone
+.env
+*.env
+secrets/
+*.luks
