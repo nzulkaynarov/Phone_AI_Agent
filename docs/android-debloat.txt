@@ -62,3 +62,62 @@ com.samsung.android.rubin.app
 #   com.samsung.android.messaging
 # По умолчанию: рабочий стол app.lawnchair.play, клавиатура Gboard (клавиатура Samsung оставлена запасной),
 # звонки com.google.android.dialer, SMS com.google.android.apps.messaging.
+
+# Вторая волна, 13.12.2026: сверено со списком Universal Android Debloater NG (пометка Recommended).
+# Автоустановщики «рекомендованных» приложений
+android.autoinstalls.config.samsung
+com.samsung.android.app.omcagent
+com.samsung.android.mapsagent
+com.samsung.android.service.stplatform
+# Сбор диагностики и журналов
+com.samsung.android.svcagent
+com.samsung.android.dsms
+com.samsung.android.bbc.bbcagent
+com.samsung.android.networkdiagnostic
+com.samsung.android.peripheral.framework
+com.samsung.android.knox.analytics.uploader
+com.qualcomm.qti.smq
+com.sec.modem.settings
+com.sec.imslogger
+com.sec.bcservice
+# Панели Edge
+com.samsung.android.app.cocktailbarservice
+com.samsung.android.app.clipboardedge
+com.samsung.android.app.taskedge
+com.samsung.android.service.peoplestripe
+com.sec.android.app.quicktool
+com.samsung.android.app.appsedge
+# Корпоративный Knox, Secure Folder
+com.samsung.android.mdm
+com.sec.enterprise.knox.cloudmdm.smdms
+com.samsung.android.knox.pushmanager
+com.samsung.knox.securefolder
+com.knox.vpn.proxyhandler
+com.samsung.android.app.kfa
+# Остатки Bixby, Samsung Pass и Samsung Pay
+com.samsung.android.app.settings.bixby
+com.samsung.android.svoiceime
+com.samsung.android.app.reminder
+com.samsung.android.smartsuggestions
+com.samsung.android.spayfw
+com.samsung.android.authfw
+# Региональное: Китай, Япония
+com.samsung.android.sskds
+com.sec.android.app.applinker
+# Google: «Окей, Google», Duo, AR, партнёрские закладки
+com.android.hotwordenrollment.okgoogle
+com.android.hotwordenrollment.xgoogle
+com.google.ar.core
+com.google.android.apps.tachyon
+com.android.providers.partnerbookmarks
+
+# Настройки, заданные по adb 13.12.2026 (в скобках — прежнее значение):
+#   settings put global window_animation_scale 0.5      (1.0)
+#   settings put global transition_animation_scale 0.5  (1.0)
+#   settings put global animator_duration_scale 0.5     (не задано)
+#   settings put system aod_mode 0                       (1)  Always On Display
+#   settings put system edge_lighting 0                  (1)  подсветка краёв
+#   settings put global ram_expand_size_list 0,1,2,4,6,8 (2,4,6,8)  добавляет вариант «0 ГБ» в меню RAM Plus;
+#     само выключение — только через меню: Обслуживание устройства → Память → RAM Plus → 0 ГБ → перезагрузка
+#     (одной командой не выключается: реальное значение хранится в persist.sys.zram.ram_expand_size).
+#   cmd package compile -m speed -f -a                   разовая полная компиляция приложений
