@@ -2,6 +2,8 @@
 
 Полностью нативный (Bare-Metal, без Android) **Debian GNU/Linux 12 (Bookworm) `aarch64`** на смартфоне **Samsung Galaxy S10 (Snapdragon 855)** с рабочим AMOLED DRM-экраном, 5 Гбит/с USB 3.0 сетью, OpenSSH и Wi-Fi 6.
 
+> **Статус на 13.12.2026:** принято решение вернуть телефон на родной Android (S10 — обычный телефон и SMS-шлюз, ИИ-ассистент переезжает на домашний сервер). Разделы `system`, `product`, `boot`, `recovery` уже восстановлены из стоковой прошивки и проверены `scripts/avbcheck.py`; осталось прошить стоковый `vbmeta` через Download Mode и сбросить данные. Всё ниже описывает вариант с Bare-Metal Debian и остаётся инструкцией, как к нему вернуться.
+
 ---
 
 ## 1. Паспорт устройства и текущее состояние
@@ -94,6 +96,7 @@ s10/
 │   ├── s10-update.sh            # На S10: git pull из GitHub + s10-install.sh (/usr/local/sbin/s10-update)
 │   ├── s10-vault.sh             # Шифрованный том данных: create / open / close / status (на S10: /usr/local/sbin/s10-vault)
 │   ├── fix-usb-gateway.sh       # Отключение передачи шлюза/DNS по USB (чтобы не пропадал интернет на Mac)
+│   ├── avbcheck.py              # Проверка разделов против vbmeta так же, как это делает Android Verified Boot (запускается на телефоне или на Mac)
 │   ├── mkbootimg.py             # Точный упаковщик Android bootimg v1 (+ --recovery_dtbo)
 │   ├── s10_display.c            # Исходник нативного DRM/KMS дашборда для AMOLED-экрана
 │   └── build_kernel.sh          # Справочный скрипт для будущей сборки кастомного ядра 4.14
@@ -143,6 +146,8 @@ s10/
 10. **Сервисы пакетов не стартуют сами**: `/usr/sbin/policy-rc.d` (exit 101) запрещает `apt` запускать демоны. Долгоживущие сервисы держит `supervisord` (стартует из init, конфиги в `device/etc/supervisor/conf.d/`), сейчас это `tailscaled` (TUN + `TS_DEBUG_FIREWALL_MODE=iptables`). Локальные пароли `root`/`debian` заблокированы (`passwd -l`), вход только по ключу.
 11. **Репозиторий публичный**: секреты (ключи, токены, пароли приложений, `keys/rescue_password`) в git не попадают — они живут только в `keys/` на Mac и в шифрованном томе `/srv/assistant` на телефоне. Обновление телефона запускается только вручную (`make update` / `s10-update`): код из репозитория исполняется на телефоне от root.
 12. **Модем и звук под Debian не запущены**: все подсистемы (`modem`, `adsp`, …) в состоянии `OFFLINING`, звуковых карт нет. Звонки/SMS через встроенный модем требуют отдельного исследования.
+13. **Возврат на сток без Odin (проверено 13.12.2026)**: пока работает Debian, стоковые `system`/`product`/`boot`/`recovery` пишутся прямо по SSH через `dd`. Образы `*.img.ext4.lz4` из прошивки нужно распаковать (`lz4 -d`) и развернуть из sparse-формата (`simg2img`). **В первых 256 байтах ext4-образов Samsung лежит подпись для прошивальщика — её нужно обнулить**, иначе dm-verity падает на блоке 0 (штатный Odin её срезает сам). Проверка до перезагрузки: `python3 avbcheck.py vbmeta.img system=/dev/sda25 vendor=/dev/sda26 product=/dev/sda27 boot=/dev/sda21 recovery=/dev/sda22 dtbo=/dev/sda20`.
+14. **`vbmeta` (`/dev/sdd22`) из Linux не пишется**: LUN `sdd` защищён от записи аппаратно (`blockdev --setrw` не помогает). Только через Download Mode: `heimdall flash --VBMETA ...`.
 
 ---
 
